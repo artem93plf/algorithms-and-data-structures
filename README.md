@@ -9,3 +9,4 @@
 - [Курсовая работа](course_work/)
 - [Бинарные деревья поиска](binary_search_tree/)
 - [Графы](graphs/)
+- [Взвешенные графы](weighted%20graphs/)
