@@ -3,113 +3,454 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#eff3f8">
+  <meta name="theme-color" content="#f5f7fb">
   <title>Генетический алгоритм · Задача коммивояжёра</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <link rel="stylesheet" href="/static/style.css">
-  <script src="/static/app.js" defer></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="/static/app.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/" aria-label="Маршруты, главная">
-        <span class="brand-mark" aria-hidden="true">⌁</span> Маршруты
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="brand-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#226EF5" />
+                <stop offset="100%" stop-color="#1042A3" />
+              </linearGradient>
+              <linearGradient id="brand-rim" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42" />
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#brand-bg)" />
+            <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="url(#brand-rim)" stroke-width="1.5" />
+            <path d="M20 44L17 24L36 16L48 33L37 48L20 44Z"
+                  fill="#FFFFFF" fill-opacity="0.10"
+                  stroke="#FFFFFF" stroke-opacity="0.95"
+                  stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="36" cy="16" r="4.5" fill="#5EEAD4" stroke="#FFFFFF" stroke-width="2" />
+            <circle cx="17" cy="24" r="3.2" fill="#1042A3" stroke="#FFFFFF" stroke-width="2.2" />
+            <circle cx="48" cy="33" r="3.2" fill="#1042A3" stroke="#FFFFFF" stroke-width="2.2" />
+            <circle cx="37" cy="48" r="3.2" fill="#1042A3" stroke="#FFFFFF" stroke-width="2.2" />
+            <circle cx="20" cy="44" r="3.2" fill="#1042A3" stroke="#FFFFFF" stroke-width="2.2" />
+          </svg>
+        </span>
+        <span class="brand-name">Маршруты</span>
       </a>
-      <a class="api-link" href="/docs">Документация API</a>
+
+      <nav class="topbar-actions" aria-label="Инструменты интерфейса">
+        <button id="open-theory" class="header-btn accent-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+          <span>Теория и формулы</span>
+        </button>
+
+        <button id="theme-toggle" class="header-btn" type="button" aria-label="Переключить тему" title="Переключить светлую и тёмную тему">
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <span class="theme-label">Тема</span>
+        </button>
+
+        <a class="header-btn" href="/docs">
+          <span>Документация API</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7M7 7h10v10" />
+          </svg>
+        </a>
+      </nav>
     </div>
   </header>
 
   <main>
     <div class="page-heading">
-      <p class="subject">Задача коммивояжёра</p>
-      <h1>Генетический алгоритм</h1>
-      <p class="intro">Настраивайте популяцию и наблюдайте, как алгоритм ищет короткий маршрут через все города.</p>
+      <div class="heading-main">
+        <p class="subject">Евклидова задача коммивояжёра</p>
+        <h1>Генетический алгоритм поиска маршрута</h1>
+        <p class="intro">Настраивайте параметры эволюции, используйте пошаговый разбор на скорости от $0.25\times$ до $0.75\times$ и наблюдайте работу операторов $\text{OX}$ и инверсии.</p>
+      </div>
+      <div class="shortcuts-bar" aria-label="Горячие клавиши">
+        <span class="shortcut-item"><kbd>Space</kbd> пуск / пауза</span>
+        <span class="shortcut-item"><kbd>←</kbd><kbd>→</kbd> поколения</span>
+        <span class="shortcut-item"><kbd>R</kbd> расчёт</span>
+      </div>
     </div>
+
+    <!-- Collapsible LaTeX Mathematical Reference Panel -->
+    <section id="theory-panel" class="card theory-panel" hidden aria-label="Математическая модель и операторы алгоритма">
+      <div class="theory-head">
+        <div>
+          <span class="theory-eyebrow">Математическая модель</span>
+          <h2>Как работает генетический алгоритм</h2>
+        </div>
+        <button id="close-theory" class="secondary icon-btn" type="button" aria-label="Скрыть справку">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="theory-pipeline">
+        <article class="theory-step">
+          <span class="step-num">1. Кодирование и оценка</span>
+          <p>Маршрут задаётся перестановкой $\pi = (c_1, \dots, c_N)$ с возвратом $c_{N+1} = c_1$. Длина замкнутого цикла:</p>
+          <div class="formula-box">
+            $$L(\pi) = \sum_{i=1}^{N} \sqrt{(x_{c_i} - x_{c_{i+1}})^2 + (y_{c_i} - y_{c_{i+1}})^2}$$
+          </div>
+          <p>Приспособленность особи: $f(\pi) = \dfrac{1}{L(\pi)} \to \max$.</p>
+        </article>
+
+        <article class="theory-step">
+          <span class="step-num">2. Турнирный отбор</span>
+          <p>Из популяции размера $P$ случайно выбираются $k = 3$ кандидата $T_3 = \{\pi^{(1)}, \pi^{(2)}, \pi^{(3)}\}$:</p>
+          <div class="formula-box">
+            $$\pi_{\text{parent}} = \arg\min_{\pi \in T_3} L(\pi)$$
+          </div>
+          <p>Побеждает маршрут с наименьшей длиной, сохраняя баланс отбора и разнообразия.</p>
+        </article>
+
+        <article class="theory-step">
+          <span class="step-num">3. Скрещивание OX</span>
+          <p>Упорядоченный кроссовер выбирает срез $[l, r)$ и переносит подцепочку первого родителя:</p>
+          <div class="formula-box">
+            $$\text{child}[l:r) = \pi_1[l:r)$$
+          </div>
+          <p>Остальные позиции заполняются городами из $\pi_2 \setminus \pi_1[l:r)$ в порядке их обхода в $\pi_2$.</p>
+        </article>
+
+        <article class="theory-step">
+          <span class="step-num">4. Инверсия и элитарный отбор</span>
+          <p>С вероятностью $p_m$ участок $[a, b)$ разворачивается, устраняя пересечения рёбер. Лучшая особь переходит в поколение $g+1$ без изменений:</p>
+          <div class="formula-box">
+            $$L_{\min}(g+1) \le L_{\min}(g), \quad \mathcal{O}(G \cdot P \cdot N)$$
+          </div>
+          <p>Элитизм гарантирует, что лучший найденный маршрут никогда не ухудшится.</p>
+        </article>
+      </div>
+    </section>
 
     <div class="workspace">
       <aside class="card settings">
-        <h2>Параметры запуска</h2>
+        <div class="settings-head">
+          <h2>Параметры модели</h2>
+          <button id="reset-defaults" class="ghost-btn" type="button" title="Вернуть исходные параметры">Сбросить</button>
+        </div>
+
         <form id="settings">
           <div class="field">
-            <label for="city-count">Число городов</label>
-            <div class="input-group">
-              <input id="city-count" type="number" value="12" min="4" max="50" required>
-              <button id="generate" class="secondary" type="button">Создать</button>
+            <span class="field-label">Топологии городов</span>
+            <div id="preset-buttons" class="preset-grid" role="group" aria-label="Топологии расположения городов">
+              <button type="button" class="preset-btn is-active" data-preset="demo">Демо · 12</button>
+              <button type="button" class="preset-btn" data-preset="circle">Кольцо · 16</button>
+              <button type="button" class="preset-btn" data-preset="clusters">Кластеры · 20</button>
+              <button type="button" class="preset-btn" data-preset="grid">Сетка · 16</button>
+              <button type="button" class="preset-btn" data-preset="spiral">Спираль · 18</button>
+              <button type="button" class="preset-btn" data-preset="doubleRing">Два кольца · 20</button>
             </div>
           </div>
+
+          <div class="field">
+            <label for="city-count">Число городов, $N$</label>
+            <div class="input-group">
+              <input id="city-count" type="number" value="12" min="4" max="50" required>
+              <button id="generate" class="secondary control-btn" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
+                  <path d="m18 2 4 4-4 4" />
+                  <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
+                  <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
+                  <path d="m18 14 4 4-4 4" />
+                </svg>
+                <span>Создать</span>
+              </button>
+            </div>
+          </div>
+
           <details class="point-editor">
-            <summary>Координаты городов</summary>
+            <summary>
+              <span>Координаты $x_i, y_i$</span>
+              <svg class="chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
             <label for="points" class="visually-hidden">Координаты городов</label>
             <textarea id="points" rows="7" spellcheck="false" aria-describedby="point-hint"></textarea>
-            <p class="hint" id="point-hint">Одна пара x, y на строку. Дробная часть отделяется точкой.</p>
+            <p class="hint" id="point-hint">Одна пара $x, y$ на строку. На 2D-карте: клик — добавить город, перетаскивание — сдвинуть, правый клик — удалить.</p>
           </details>
+
           <div class="separator"></div>
+
           <div class="field">
-            <label for="population-size">Размер популяции</label>
-            <input id="population-size" type="number" value="36" min="4" max="100" required>
+            <div class="field-top">
+              <label for="population-size">Размер популяции, $P$</label>
+              <input id="population-size" class="compact-num" type="number" value="36" min="4" max="100" required>
+            </div>
+            <input id="population-size-range" class="range-control" type="range" value="36" min="4" max="100" aria-label="Размер популяции">
           </div>
+
           <div class="field">
-            <label for="mutation">Вероятность мутации, %</label>
-            <input id="mutation" type="number" value="20" min="0" max="100" step="1" required>
+            <div class="field-top">
+              <label for="mutation">Мутация $p_m$, %</label>
+              <input id="mutation" class="compact-num" type="number" value="20" min="0" max="100" step="1" required>
+            </div>
+            <input id="mutation-range" class="range-control" type="range" value="20" min="0" max="100" step="1" aria-label="Вероятность мутации">
           </div>
+
           <div class="field">
-            <label for="generations">Число поколений</label>
-            <input id="generations" type="number" value="50" min="1" max="120" required>
+            <div class="field-top">
+              <label for="generations">Число поколений, $G$</label>
+              <input id="generations" class="compact-num" type="number" value="50" min="1" max="120" required>
+            </div>
+            <input id="generations-range" class="range-control" type="range" value="50" min="1" max="120" aria-label="Число поколений">
           </div>
+
           <div class="field">
-            <label for="seed">Зерно случайных чисел (seed)</label>
-            <input id="seed" type="number" value="26" min="0" max="2147483647" required>
+            <label for="seed">Зерно ГСЧ, $\text{seed}$</label>
+            <div class="input-group">
+              <input id="seed" type="number" value="26" min="0" max="2147483647" required>
+              <button id="random-seed" class="secondary icon-input-btn" type="button" aria-label="Случайный seed" title="Сгенерировать случайный seed">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="16" height="16" x="4" y="4" rx="3" />
+                  <circle cx="9" cy="9" r="1" fill="currentColor" />
+                  <circle cx="15" cy="15" r="1" fill="currentColor" />
+                  <circle cx="15" cy="9" r="1" fill="currentColor" />
+                  <circle cx="9" cy="15" r="1" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
           </div>
-          <button class="primary" id="submit" type="submit">Запустить алгоритм</button>
+
+          <button class="primary" id="submit" type="submit">
+            <svg id="submit-loader" class="spinner" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle class="spinner-track" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path class="spinner-arc" d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <svg class="btn-play-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+            <span class="btn-label">Запустить алгоритм</span>
+          </button>
+
           <p id="status" role="status" class="status"></p>
         </form>
       </aside>
 
       <section class="results" aria-label="Результаты">
         <div class="metrics">
-          <div class="card metric"><span>Лучший маршрут</span><strong id="best-length">—</strong></div>
-          <div class="card metric"><span>Улучшение длины</span><strong id="improvement">—</strong></div>
-          <div class="card metric"><span>Время расчёта</span><strong id="elapsed">—</strong></div>
+          <div class="card metric">
+            <span class="metric-title">Лучшая длина $L_{\min}$</span>
+            <strong id="best-length">—</strong>
+            <span id="initial-length-sub" class="metric-sub">Начальная $L_0$: —</span>
+          </div>
+
+          <div class="card metric">
+            <span class="metric-title">Сокращение $\Delta L$</span>
+            <strong id="improvement">—</strong>
+            <div class="metric-progress-track" aria-hidden="true">
+              <div id="improvement-bar" class="metric-progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="card metric">
+            <span class="metric-title">Текущее поколение $L_g$</span>
+            <strong id="gen-best-length">—</strong>
+            <span id="gen-spread-sub" class="metric-sub">Средняя: —</span>
+          </div>
+
+          <div class="card metric">
+            <span class="metric-title">Время расчёта $t$</span>
+            <strong id="elapsed">—</strong>
+            <span id="gen-summary-sub" class="metric-sub">Оценок: —</span>
+          </div>
         </div>
 
         <div class="card stage">
           <div class="card-head">
-            <h2>Карта маршрута</h2>
-            <span id="route-caption" class="route-label">Ожидание запуска</span>
-          </div>
-          <canvas id="map" role="img" aria-label="Карта городов и выбранного замкнутого маршрута"></canvas>
-          <p class="route-text" id="route-text"></p>
-          <div class="timeline">
-            <div class="timeline-head">
-              <label for="generation" id="generation-label">Поколение —</label>
-              <div class="playback" aria-label="Управление воспроизведением">
-                <button id="prev" class="secondary icon-button" type="button" aria-label="Предыдущее поколение" disabled>‹</button>
-                <button id="play" class="secondary" type="button" disabled>Воспроизвести</button>
-                <button id="next" class="secondary icon-button" type="button" aria-label="Следующее поколение" disabled>›</button>
+            <div class="head-title-group">
+              <h2>Карта маршрута</h2>
+              <span id="route-caption" class="route-label">Ожидание запуска</span>
+            </div>
+
+            <div class="stage-controls">
+              <button id="toggle-arrows-2d" class="secondary toolbar-btn is-active" type="button" title="Показывать стрелки направления обхода">
+                <span>Направление</span>
+              </button>
+              <button id="reset-3d" class="secondary toolbar-btn" type="button" hidden title="Вернуть исходный ракурс 3D-сцены">
+                <span>Сбросить ракурс</span>
+              </button>
+              <div class="segmented" role="tablist" aria-label="Режим отображения карты">
+                <span class="segmented-thumb" aria-hidden="true"></span>
+                <button id="mode-2d" class="segmented-btn is-active" type="button" role="tab" aria-selected="true">2D Карта</button>
+                <button id="mode-3d" class="segmented-btn" type="button" role="tab" aria-selected="false">3D Сцена</button>
               </div>
             </div>
-            <input type="range" id="generation" min="0" max="0" value="0" disabled>
+          </div>
+
+          <!-- Unobstructed Canvas Area -->
+          <div class="map-wrap">
+            <canvas id="map" role="img" aria-label="Карта городов и выбранного замкнутого маршрута"></canvas>
+            <div id="map-3d" class="map-3d-stage" hidden aria-label="Трёхмерная модель маршрута"></div>
+            <div id="map-tooltip" class="glass-tooltip" hidden></div>
+          </div>
+
+          <div class="stage-caption-row">
+            <p id="map-interaction-hint" class="stage-hint">Клик по пустому месту — добавить город · Перетаскивание — сдвинуть узел · Правый клик по узлу — удалить</p>
+          </div>
+
+          <div class="route-bar">
+            <p class="route-text" id="route-text"></p>
+            <button id="copy-route" class="secondary toolbar-btn copy-btn" type="button" disabled title="Скопировать последовательность городов">
+              <svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" />
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+              </svg>
+              <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              <span class="copy-label">Копировать</span>
+            </button>
+          </div>
+
+          <!-- Debug & Playback Timeline -->
+          <div class="timeline">
+            <div class="timeline-head">
+              <div class="timeline-meta">
+                <label for="generation" id="generation-label">Поколение —</label>
+                <span id="debug-phase-text" class="debug-phase-tag" hidden></span>
+              </div>
+
+              <div class="playback-wrap">
+                <div id="speed-bar" class="speed-bar" role="group" aria-label="Скорость воспроизведения">
+                  <button type="button" class="speed-pill" data-speed="0.25" title="Пошаговый разбор: 0.25×">0.25×</button>
+                  <button type="button" class="speed-pill" data-speed="0.5" title="Замедленный просмотр: 0.5×">0.5×</button>
+                  <button type="button" class="speed-pill" data-speed="0.75" title="Плавный разбор: 0.75×">0.75×</button>
+                  <button type="button" class="speed-pill is-active" data-speed="1" title="Стандартная скорость: 1×">1×</button>
+                  <button type="button" class="speed-pill" data-speed="2" title="Ускоренно: 2×">2×</button>
+                </div>
+
+                <div class="playback" aria-label="Управление поколениями">
+                  <button id="first-gen" class="secondary icon-btn" type="button" aria-label="В поколение 0" title="В поколение 0" disabled>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="19 20 9 12 19 4 19 20" />
+                      <line x1="5" x2="5" y1="19" y2="5" />
+                    </svg>
+                  </button>
+                  <button id="prev" class="secondary icon-btn" type="button" aria-label="Предыдущее поколение" title="Назад на 1 поколение" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                  </button>
+                  <button id="play" class="secondary play-btn" type="button" disabled>
+                    <svg class="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="6 3 20 12 6 21 6 3" />
+                    </svg>
+                    <svg class="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="6" y="4" width="4" height="16" rx="1" />
+                      <rect x="14" y="4" width="4" height="16" rx="1" />
+                    </svg>
+                    <span class="play-text">Воспроизвести</span>
+                  </button>
+                  <button id="next" class="secondary icon-btn" type="button" aria-label="Следующее поколение" title="Вперёд на 1 поколение" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </button>
+                  <button id="last-gen" class="secondary icon-btn" type="button" aria-label="В последнее поколение" title="В последнее поколение" disabled>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="5 4 15 12 5 20 5 4" />
+                      <line x1="19" x2="19" y1="5" y2="19" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <input type="range" id="generation" class="range-control" min="0" max="0" value="0" disabled>
           </div>
         </div>
 
         <section class="card chart-card">
           <div class="card-head">
-            <h2>Приспособленность</h2>
-            <span class="hint">1 / длина маршрута</span>
+            <div class="head-title-group">
+              <h2>График сходимости</h2>
+              <div class="legend">
+                <span class="legend-item best">Лучшая особь</span>
+                <span class="legend-item mean">Среднее по популяции</span>
+              </div>
+            </div>
+            <div id="chart-mode-bar" class="segmented-small" role="group" aria-label="Величина на графике">
+              <button type="button" class="seg-small-btn is-active" data-chart-mode="length">Длина $L(\pi)$</button>
+              <button type="button" class="seg-small-btn" data-chart-mode="fitness">Приспособленность $1/L$</button>
+            </div>
           </div>
-          <div class="legend"><span>Лучшая</span><span>Средняя</span></div>
-          <canvas id="chart" role="img" aria-label="График лучшей и средней приспособленности по поколениям"></canvas>
+          <div class="chart-wrap">
+            <canvas id="chart" role="img" aria-label="График эволюции по поколениям"></canvas>
+            <div id="chart-tooltip" class="glass-tooltip" hidden></div>
+          </div>
         </section>
 
-        <div class="details-grid">
-          <section class="card operation">
-            <div class="card-head"><h2>Как получился потомок</h2></div>
-            <div id="operation" class="operation-body"><p class="hint">Выберите поколение после запуска.</p></div>
-          </section>
-          <section class="card population">
-            <div class="card-head"><h2>Популяция</h2><span id="population-count" class="hint"></span></div>
-            <div id="population" class="population-list"></div>
-          </section>
-        </div>
+        <!-- Full-width Spacious Operator Breakdown Card -->
+        <section class="card operation">
+          <div class="card-head">
+            <div>
+              <h2>Разбор генетических операторов поколения</h2>
+              <p class="card-sub">Нажмите на любую строку маршрута ниже, чтобы подсветить его на 2D/3D карте</p>
+            </div>
+            <div class="gene-legend">
+              <span class="gene-chip-legend cross">Участок $\text{OX}$ из Родителя 1</span>
+              <span class="gene-chip-legend inherited">Порядок из Родителя 2</span>
+              <span class="gene-chip-legend mutated">Мутация инверсией</span>
+            </div>
+          </div>
+          <div id="operation" class="operation-body">
+            <p class="hint">Выберите поколение после запуска.</p>
+          </div>
+        </section>
+
+        <!-- Full-width Clean Airy Population Table Card -->
+        <section class="card population">
+          <div class="card-head">
+            <div>
+              <h2>Популяция поколения</h2>
+              <p id="population-count" class="card-sub">Особи отсортированы по возрастанию длины замкнутого маршрута $L(\pi)$</p>
+            </div>
+            <div id="pop-filter-bar" class="segmented-small" role="group" aria-label="Фильтр популяции">
+              <button type="button" class="seg-small-btn is-active" data-pop-filter="unique">Уникальные</button>
+              <button type="button" class="seg-small-btn" data-pop-filter="all">Все особи</button>
+            </div>
+          </div>
+
+          <div class="pop-table-head" aria-hidden="true">
+            <span>Ранг</span>
+            <span>Маршрут обхода городов</span>
+            <span class="align-right">Отклонение</span>
+            <span class="align-right">Длина $L$</span>
+          </div>
+          <div id="population" class="population-list"></div>
+        </section>
       </section>
     </div>
   </main>
